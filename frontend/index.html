@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Resume Analyzer</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #0b1120;
+    color: #e5e7eb;
+    min-height: 100vh;
+}
+
+header {
+    background: #111c32;
+    padding: 25px 15px;
+    text-align: center;
+    border-bottom: 1px solid #26344e;
+}
+
+header h1 {
+    color: #60a5fa;
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+header p {
+    color: #aab8cc;
+    font-size: 14px;
+}
+
+.container {
+    width: 92%;
+    max-width: 1100px;
+    margin: 30px auto;
+}
+
+.panel {
+    background: #142039;
+    border: 1px solid #263a5b;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+h2 {
+    color: #60a5fa;
+    font-size: 21px;
+    margin-bottom: 18px;
+}
+
+h3 {
+    color: #93c5fd;
+    margin: 18px 0 10px;
+    font-size: 17px;
+}
+
+input[type="file"],
+textarea {
+    width: 100%;
+    padding: 13px;
+    border-radius: 7px;
+    border: 1px solid #344968;
+    background: #0b1529;
+    color: white;
+    margin-bottom: 15px;
+}
+
+textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 7px;
+    background: #2563eb;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 5px 5px 5px 0;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.secondary {
+    background: #334155;
+}
+
+.success {
+    background: #059669;
+}
+
+.status {
+    margin-top: 12px;
+    color: #93c5fd;
+    font-size: 14px;
+    white-space: pre-wrap;
+}
+
+.error {
+    color: #fca5a5;
+}
+
+.result-section {
+    display: none;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+}
+
+.info-card {
+    background: #0d192e;
+    border: 1px solid #2b3d59;
+    padding: 15px;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+.info-card small {
+    color: #94a3b8;
+    display: block;
+    margin-bottom: 7px;
+}
+
+.info-card strong {
+    color: #f1f5f9;
+    font-size: 15px;
+}
+
+.tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.tag {
+    background: #1e3a5f;
+    border: 1px solid #315b89;
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 13px;
+    color: #bfdbfe;
+}
+
+.tag.green {
+    background: #064e3b;
+    color: #a7f3d0;
+}
+
+.tag.red {
+    background: #7f1d1d;
+    color: #fecaca;
+}
+
+.data-list {
+    display: grid;
+    gap: 10px;
+}
+
+.data-item {
+    background: #0d192e;
+    border-left: 3px solid #3b82f6;
+    padding: 13px;
+    border-radius: 5px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.project-card {
+    background: #0d192e;
+    border: 1px solid #2b3d59;
+    border-left: 4px solid #3b82f6;
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    line-height: 1.7;
+}
+
+.project-card strong {
+    color: #93c5fd;
+}
+
+.score-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+}
+
+.score-card {
+    background: #0d192e;
+    border: 1px solid #2b3d59;
+    border-radius: 10px;
+    padding: 22px;
+    text-align: center;
+}
+
+.score-card h3 {
+    color: #94a3b8;
+    font-size: 14px;
+    margin: 0 0 12px;
+}
+
+.score-value {
+    color: #34d399;
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.check-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 12px;
+    border-bottom: 1px solid #293b56;
+}
+
+.passed {
+    color: #34d399;
+    font-weight: bold;
+}
+
+.not-found {
+    color: #f87171;
+    font-weight: bold;
+}
+
+footer {
+    text-align: center;
+    color: #64748b;
+    padding: 25px;
+    font-size: 13px;
+}
+
+@media(max-width:600px) {
+    header h1 {
+        font-size: 23px;
+    }
+
+    .panel {
+        padding: 17px;
+    }
+
+    .container {
+        width: 95%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>AI RESUME ANALYZER</h1>
+    <p>Smart Resume Screening | Job Matching | ATS Analysis</p>
+</header>
+
+<div class="container">
+
+    <div class="panel">
+        <h2>Upload Your Resume</h2>
+        <input type="file" id="resumeFile" accept=".pdf">
+
+        <button id="uploadBtn" onclick="uploadResume()">
+            Upload and Analyze Resume
+        </button>
+
+        <div class="status" id="uploadStatus"></div>
+    </div>
+
+    <div class="panel">
+        <h2>Job Description</h2>
+
+        <textarea id="jobDescription"
+        placeholder="Paste the job description here..."></textarea>
+
+        <button id="matchBtn" onclick="matchJob()">
+            Analyze Job Match
+        </button>
+
+        <button class="secondary" onclick="resetApp()">Reset</button>
+
+        <div class="status" id="matchStatus"></div>
+    </div>
+
+    <div id="resumeResults" class="result-section">
+
+        <div class="panel">
+            <h2>Personal Information</h2>
+            <div class="info-grid" id="personalInfo"></div>
+        </div>
+
+        <div class="panel">
+            <h2>Skills</h2>
+            <div class="tag-list" id="skills"></div>
+
+            <h3>Technical Skills</h3>
+            <div class="data-list" id="technicalSkills"></div>
+        </div>
+
+        <div class="panel">
+            <h2>Education</h2>
+            <div class="data-list" id="education"></div>
+        </div>
+
+        <div class="panel">
+            <h2>Experience</h2>
+            <div class="data-list" id="experience"></div>
+        </div>
+
+        <div class="panel">
+            <h2>Projects</h2>
+            <div id="projects"></div>
+        </div>
+
+        <div class="panel">
+            <h2>Certifications</h2>
+            <div class="data-list" id="certifications"></div>
+
+            <h3>Languages</h3>
+            <div class="data-list" id="languages"></div>
+        </div>
+
+    </div>
+
+    <div id="jobResults" class="result-section">
+
+        <div class="panel">
+            <h2>Job Matching Report</h2>
+
+            <div class="score-grid">
+                <div class="score-card">
+                    <h3>Overall Match Score</h3>
+                    <div class="score-value" id="matchScore">0%</div>
+                </div>
+
+                <div class="score-card">
+                    <h3>Skill Score</h3>
+                    <div class="score-value" id="skillScore">0%</div>
+                </div>
+            </div>
+
+            <h3>Matched Skills</h3>
+            <div class="tag-list" id="matchedSkills"></div>
+
+            <h3>Missing Skills</h3>
+            <div class="tag-list" id="missingSkills"></div>
+
+            <h3>Education Match</h3>
+            <div class="data-list" id="educationMatch"></div>
+
+            <h3>Project Match</h3>
+            <div class="data-list" id="projectMatch"></div>
+
+            <h3>Certification Match</h3>
+            <div class="data-list" id="certificationMatch"></div>
+
+            <h3>Recommendations</h3>
+            <div class="data-list" id="recommendations"></div>
+        </div>
+
+        <div class="panel">
+            <h2>ATS Analysis Report</h2>
+
+            <div class="score-grid">
+                <div class="score-card">
+                    <h3>ATS Score</h3>
+                    <div class="score-value" id="atsScore">0%</div>
+                </div>
+
+                <div class="score-card">
+                    <h3>ATS Rating</h3>
+                    <div class="score-value" id="atsRating">-</div>
+                </div>
+            </div>
+
+            <h3>Score Breakdown</h3>
+            <div class="data-list" id="scoreBreakdown"></div>
+
+            <h3>Contact Checks</h3>
+            <div id="contactChecks"></div>
+
+            <h3>Section Checks</h3>
+            <div id="sectionChecks"></div>
+
+            <h3>Matched Keywords</h3>
+            <div class="tag-list" id="matchedKeywords"></div>
+
+            <h3>Missing Keywords</h3>
+            <div class="tag-list" id="missingKeywords"></div>
+
+            <h3>ATS Suggestions</h3>
+            <div class="data-list" id="atsSuggestions"></div>
+        </div>
+
+    </div>
+
+    <div class="panel">
+        <h2>Download Report</h2>
+        <p style="color:#94a3b8;line-height:1.6;margin-bottom:15px;">
+            Download your resume analysis, job matching and ATS report
+            as a professional PDF document.
+        </p>
+
+        <button class="success" onclick="downloadPDF()">
+            Download Professional PDF
+        </button>
+    </div>
+
+</div>
+
+<footer>
+    AI Resume Analyzer | Smart Resume Screening System
+</footer>
+
+<script>
+
+const API_URL = "http://127.0.0.1:8000";
+
+let resumeData = null;
+let jobResult = null;
+
+function getElement(id) {
+    return document.getElementById(id);
+}
+
+function showStatus(id, message, isError = false) {
+    const el = getElement(id);
+    el.textContent = message;
+    el.className = isError ? "status error" : "status";
+}
+
+function safeText(value) {
+    if (value === null || value === undefined || value === "") {
+        return "Not provided";
+    }
+
+    if (typeof value === "object") {
+        return JSON.stringify(value);
+    }
+
+    return String(value);
+}
+
+function toArray(value) {
+    if (value === null || value === undefined || value === "") {
+        return [];
+    }
+
+    if (Array.isArray(value)) {
+        return value;
+    }
+
+    if (typeof value === "object") {
+        return Object.entries(value).map(([key, val]) =>
+            key + ": " + safeText(val)
+        );
+    }
+
+    return [value];
+}
+
+function findValue(obj, keys, fallback = "") {
+    for (const key of keys) {
+        if (obj && obj[key] !== undefined && obj[key] !== null) {
+            return obj[key];
+        }
+    }
+
+    return fallback;
+}
+
+function formatItem(item) {
+    if (typeof item === "string" || typeof item === "number") {
+        return String(item);
+    }
+
+    if (Array.isArray(item)) {
+        return item.map(formatItem).join("\n");
+    }
+
+    if (typeof item === "object" && item !== null) {
+        return Object.entries(item)
+            .map(([key, value]) =>
+                key.replace(/_/g, " ") + ": " + safeText(value)
+            )
+            .join("\n");
+    }
+
+    return safeText(item);
+}
+
+function displayInfo(containerId, items) {
+    const container = getElement(containerId);
+    container.innerHTML = "";
+
+    items.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "info-card";
+
+        const label = document.createElement("small");
+        label.textContent = item.label;
+
+        const value = document.createElement("strong");
+        value.textContent = safeText(item.value);
+
+        card.appendChild(label);
+        card.appendChild(value);
+        container.appendChild(card);
+    });
+}
+
+function displayTags(containerId, items, type = "") {
+    const container = getElement(containerId);
+    container.innerHTML = "";
+
+    const values = toArray(items);
+
+    if (!values.length) {
+        container.textContent = "Not provided";
+        return;
+    }
+
+    values.forEach(item => {
+        const tag = document.createElement("span");
+        tag.className = "tag " + type;
+        tag.textContent = safeText(item);
+        container.appendChild(tag);
+    });
+}
+
+function displayList(containerId, items) {
+    const container = getElement(containerId);
+    container.innerHTML = "";
+
+    const values = toArray(items);
+
+    if (!values.length) {
+        const div = document.createElement("div");
+        div.className = "data-item";
+        div.textContent = "Not provided";
+        container.appendChild(div);
+        return;
+    }
+
+    values.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "data-item";
+        div.textContent = formatItem(item);
+        container.appendChild(div);
+    });
+}
+
+function normalizeProjectTitle(text) {
+    return text
+        .replace(/\s*\(working\)/gi, "")
+        .replace(/\s*\(in progress\)/gi, "")
+        .trim();
+}
+
+function isProjectHeading(text) {
+    return /^(community service project|csp|ai resume analyzer)/i.test(
+        text.trim()
+    );
+}
+
+function makeProjectGroups(items) {
+    const lines = toArray(items).map(formatItem);
+    const groups = [];
+    let current = null;
+
+    lines.forEach(line => {
+        const clean = String(line).trim();
+
+        if (!clean) return;
+
+        if (isProjectHeading(clean)) {
+            current = {
+                title: normalizeProjectTitle(clean),
+                details: []
+            };
+
+            groups.push(current);
+        } else if (current) {
+            current.details.push(clean);
+        } else {
+            current = {
+                title: "Project",
+                details: [clean]
+            };
+
+            groups.push(current);
+        }
+    });
+
+    return groups;
+}
+
+function displayProjects(items) {
+    const container = getElement("projects");
+    container.innerHTML = "";
+
+    const groups = makeProjectGroups(items);
+
+    if (!groups.length) {
+        container.textContent = "Not provided";
+        return;
+    }
+
+    groups.forEach((project, index) => {
+        const card = document.createElement("div");
+        card.className = "project-card";
+
+        const heading = document.createElement("strong");
+        heading.textContent =
+            (index + 1) + ". " + project.title;
+
+        card.appendChild(heading);
+
+        if (/ai resume analyzer/i.test(project.title)) {
+            const status = document.createElement("span");
+            status.className = "tag green";
+            status.textContent = "In Progress";
+            status.style.marginLeft = "10px";
+            card.appendChild(status);
+        }
+
+        project.details.forEach(detail => {
+            const p = document.createElement("p");
+            p.textContent = "• " + detail;
+            p.style.marginTop = "7px";
+            card.appendChild(p);
+        });
+
+        container.appendChild(card);
+    });
+}
+
+/* RESUME */
+
+function displayResume(data) {
+    resumeData = data;
+
+    getElement("resumeResults").style.display = "block";
+
+    displayInfo("personalInfo", [
+        {
+            label: "Name",
+            value: findValue(data, ["name", "full_name"])
+        },
+        {
+            label: "Email",
+            value: findValue(data, ["email"])
+        },
+        {
+            label: "Phone",
+            value: findValue(data, ["phone", "mobile", "contact"])
+        }
+    ]);
+
+    displayTags("skills", data.skills || []);
+
+    displayList(
+        "technicalSkills",
+        data.technical_skills || data.technicalSkills || []
+    );
+
+    displayList("education", data.education || []);
+    displayList("experience", data.experience || []);
+    displayProjects(data.projects || []);
+    displayList("certifications", data.certifications || []);
+    displayList("languages", data.languages || []);
+}
+
+async function uploadResume() {
+    const file = getElement("resumeFile").files[0];
+
+    if (!file) {
+        showStatus("uploadStatus", "Please select a PDF resume.", true);
+        return;
+    }
+
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+        showStatus("uploadStatus", "Please upload a PDF file only.", true);
+        return;
+    }
+
+    const button = getElement("uploadBtn");
+    button.disabled = true;
+
+    showStatus("uploadStatus", "Uploading and analyzing resume...");
+
+    try {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const response = await fetch(API_URL + "/resume/upload", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Resume upload failed.");
+        }
+
+        if (!result.resume) {
+            throw new Error(result.message || "Resume data not found.");
+        }
+
+        displayResume(result.resume);
+
+        jobResult = null;
+        getElement("jobResults").style.display = "none";
+
+        showStatus(
+            "uploadStatus",
+            "Resume uploaded and analyzed successfully!"
+        );
+
+    } catch (error) {
+        showStatus("uploadStatus", error.message, true);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+/* JOB MATCHING */
+
+function displayChecks(containerId, checks) {
+    const container = getElement(containerId);
+    container.innerHTML = "";
+
+    if (!checks || typeof checks !== "object") {
+        container.textContent = "No check data available";
+        return;
+    }
+
+    Object.entries(checks).forEach(([key, value]) => {
+        const row = document.createElement("div");
+        row.className = "check-row";
+
+        const name = document.createElement("span");
+        name.textContent = key.replace(/_/g, " ");
+
+        const status = document.createElement("span");
+
+        const passed =
+            value === true ||
+            String(value).toLowerCase() === "true" ||
+            String(value).toLowerCase() === "passed";
+
+        status.textContent = passed ? "Passed" : "Not Found";
+        status.className = passed ? "passed" : "not-found";
+
+        row.appendChild(name);
+        row.appendChild(status);
+        container.appendChild(row);
+    });
+}
+
+function getATSRating(ats) {
+    const existing = findValue(
+        ats,
+        ["ats_rating", "rating"],
+        ""
+    );
+
+    if (existing && typeof existing !== "object") {
+        return existing;
+    }
+
+    const score = Number(
+        findValue(ats, ["ats_score", "score"], 0)
+    );
+
+    if (score >= 85) return "Excellent";
+    if (score >= 70) return "Good";
+    if (score >= 50) return "Average";
+
+    return "Needs Improvement";
+}
+
+function displayBreakdown(ats) {
+    const container = getElement("scoreBreakdown");
+    container.innerHTML = "";
+
+    const breakdown = ats.score_breakdown || {};
+
+    if (!Object.keys(breakdown).length) {
+        container.textContent = "Score breakdown not available";
+        return;
+    }
+
+    Object.entries(breakdown).forEach(([key, value]) => {
+        const div = document.createElement("div");
+        div.className = "data-item";
+        div.textContent =
+            key.replace(/_/g, " ") + ": " + safeText(value);
+
+        container.appendChild(div);
+    });
+}
+
+function displayJobResult(result) {
+    getElement("jobResults").style.display = "block";
+
+    getElement("matchScore").textContent =
+        safeText(findValue(result, ["match_score", "overall_match_score"], 0)) + "%";
+
+    getElement("skillScore").textContent =
+        safeText(findValue(result, ["skill_score"], 0)) + "%";
+
+    displayTags("matchedSkills", result.matched_skills || [], "green");
+    displayTags("missingSkills", result.missing_skills || [], "red");
+
+    displayList("educationMatch", result.education_match || []);
+    displayList("projectMatch", result.project_match || []);
+    displayList("certificationMatch", result.certification_match || []);
+    displayList("recommendations", result.recommendations || []);
+
+    const ats = result.ats_analysis || {};
+
+    getElement("atsScore").textContent =
+        safeText(findValue(ats, ["ats_score", "score"], 0)) + "%";
+
+    getElement("atsRating").textContent = getATSRating(ats);
+
+    displayBreakdown(ats);
+    displayChecks("contactChecks", ats.contact_checks);
+    displayChecks("sectionChecks", ats.section_checks);
+
+    displayTags("matchedKeywords", ats.matched_keywords || [], "green");
+    displayTags("missingKeywords", ats.missing_keywords || [], "red");
+
+    displayList("atsSuggestions", ats.suggestions || []);
+}
+
+async function matchJob() {
+    if (!resumeData) {
+        showStatus("matchStatus", "Please upload a resume first.", true);
+        return;
+    }
+
+    const description = getElement("jobDescription").value.trim();
+
+    if (!description) {
+        showStatus("matchStatus", "Please enter a job description.", true);
+        return;
+    }
+
+    const button = getElement("matchBtn");
+    button.disabled = true;
+
+    showStatus("matchStatus", "Analyzing job match and ATS score...");
+
+    try {
+        const response = await fetch(API_URL + "/job/match", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                job_description: description
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.detail || "Job matching failed.");
+        }
+
+        if (result.message && !result.match_score && !result.score) {
+            throw new Error(result.message);
+        }
+
+        jobResult = result;
+        displayJobResult(result);
+
+        showStatus(
+            "matchStatus",
+            "Job matching and ATS analysis completed!"
+        );
+
+    } catch (error) {
+        showStatus("matchStatus", error.message, true);
+    } finally {
+        button.disabled = false;
+    }
+}
+
+/* RESET */
+
+function resetApp() {
+    resumeData = null;
+    jobResult = null;
+
+    getElement("resumeFile").value = "";
+    getElement("jobDescription").value = "";
+
+    getElement("resumeResults").style.display = "none";
+    getElement("jobResults").style.display = "none";
+
+    showStatus("uploadStatus", "");
+    showStatus("matchStatus", "");
+}
+
+/* PDF REPORT */
+
+function downloadPDF() {
+    if (!resumeData) {
+        alert("Please upload a resume first.");
+        return;
+    }
+
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert("PDF library could not load. Check your internet connection.");
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF("p", "mm", "a4");
+
+    const W = 210;
+    const M = 13;
+    const CW = W - M * 2;
+
+    const navy = [19, 43, 77];
+    const blue = [37, 99, 180];
+    const lightBlue = [235, 243, 253];
+    const dark = [35, 48, 65];
+    const grey = [100, 116, 139];
+
+    let y = 0;
+    let pageNumber = 1;
+
+    const bottomLimit = 278;
+
+    function header(title) {
+        doc.setFillColor(...navy);
+        doc.rect(0, 0, W, 24, "F");
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(15);
+        doc.text("AI RESUME ANALYZER", M, 11);
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+        doc.text(title, M, 18);
+
+        y = 30;
+    }
+
+    function footer() {
+        doc.setDrawColor(210, 220, 232);
+        doc.line(M, 285, W - M, 285);
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+        doc.setTextColor(...grey);
+
+        doc.text(
+            "AI Resume Analyzer | Professional Analysis Report",
+            M,
+            291
+        );
+
+        doc.text(
+            "Page " + pageNumber,
+            W - M,
+            291,
+            { align: "right" }
+        );
+    }
+
+    function addPage(title) {
+        footer();
+        doc.addPage();
+        pageNumber++;
+        header(title);
+    }
+
+    function ensureSpace(height, title) {
+        if (y + height > bottomLimit) {
+            addPage(title);
+        }
+    }
+
+    function sectionHeading(title, pageTitle) {
+        ensureSpace(13, pageTitle);
+
+        doc.setFillColor(...lightBlue);
+        doc.roundedRect(M, y, CW, 8, 1, 1, "F");
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9.5);
+        doc.setTextColor(...blue);
+        doc.text(String(title).toUpperCase(), M + 3, y + 5.5);
+
+        y += 11;
+    }
+
+    function addSection(title, items, pageTitle) {
+        const values = toArray(items).map(formatItem);
+
+        if (!values.length) {
+            values.push("Not provided");
+        }
+
+        // First item height estimate prevents orphan headings.
+        const firstLines = doc.splitTextToSize(
+            String(values[0]),
+            CW - 9
+        );
+
+        const firstHeight = firstLines.length * 4.1 + 2;
+
+        ensureSpace(13 + firstHeight, pageTitle);
+
+        sectionHeading(title, pageTitle);
+
+        values.forEach(value => {
+            const lines = doc.splitTextToSize(
+                String(value),
+                CW - 9
+            );
+
+            const height = lines.length * 4.1 + 2;
+
+            ensureSpace(height, pageTitle);
+
+            doc.setFillColor(250, 252, 255);
+            doc.roundedRect(
+                M,
+                y - 1,
+                CW,
+                height,
+                1,
+                1,
+                "F"
+            );
+
+            doc.setFillColor(...blue);
+            doc.rect(M, y - 1, 1, height, "F");
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8.5);
+            doc.setTextColor(...dark);
+
+            doc.text(lines, M + 4, y + 2);
+
+            y += height + 1.5;
+        });
+
+        y += 2;
+    }
+
+    function addTagsSection(title, items, pageTitle) {
+        const values = toArray(items).map(formatItem);
+
+        const text = values.length
+            ? values.join("  |  ")
+            : "Not provided";
+
+        const lines = doc.splitTextToSize(text, CW - 8);
+
+        ensureSpace(13 + Math.min(lines.length * 4.5, 8), pageTitle);
+
+        sectionHeading(title, pageTitle);
+
+        lines.forEach(line => {
+            ensureSpace(5, pageTitle);
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8.5);
+            doc.setTextColor(...dark);
+            doc.text(line, M + 4, y);
+
+            y += 4.5;
+        });
+
+        y += 2;
+    }
+
+    function addScoreCards(firstTitle, firstValue, secondTitle, secondValue) {
+        ensureSpace(23, "Analysis Report");
+
+        function card(title, value, x) {
+            doc.setFillColor(239, 246, 255);
+            doc.roundedRect(x, y, 87, 19, 2, 2, "F");
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(7.5);
+            doc.setTextColor(...grey);
+            doc.text(title, x + 4, y + 6);
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(13);
+            doc.setTextColor(5, 130, 90);
+            doc.text(String(value).substring(0, 22), x + 4, y + 14);
+        }
+
+        card(firstTitle, firstValue, M);
+        card(secondTitle, secondValue, M + 94);
+
+        y += 23;
+    }
+
+    function addCheckSection(title, checks, pageTitle) {
+        const entries = Object.entries(checks || {});
+
+        // Estimate the complete check block before drawing its heading.
+        // If the block fits on a fresh page but not the remaining space,
+        // move the complete block to the next page.
+        const estimatedHeight = 13 + Math.max(entries.length, 1) * 5.5 + 2;
+        const availableHeight = bottomLimit - y;
+        const freshPageHeight = bottomLimit - 30;
+
+        if (
+            estimatedHeight <= freshPageHeight &&
+            estimatedHeight > availableHeight
+        ) {
+            addPage(pageTitle);
+        }
+
+        sectionHeading(title, pageTitle);
+
+        if (!entries.length) {
+            doc.setFontSize(8.5);
+            doc.setTextColor(...dark);
+            doc.text("No check data available", M + 4, y);
+            y += 7;
+            return;
+        }
+
+        entries.forEach(([key, value]) => {
+            ensureSpace(6, pageTitle);
+
+            const passed =
+                value === true ||
+                String(value).toLowerCase() === "true" ||
+                String(value).toLowerCase() === "passed";
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(8.5);
+            doc.setTextColor(...dark);
+            doc.text(key.replace(/_/g, " "), M + 4, y);
+
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(
+                ...(passed ? [5, 130, 90] : [190, 55, 55])
+            );
+
+            doc.text(
+                passed ? "Passed" : "Not Found",
+                W - M - 4,
+                y,
+                { align: "right" }
+            );
+
+            y += 5.5;
+        });
+
+        y += 2;
+    }
+
+    function addProjectsSection(items, pageTitle) {
+        const groups = makeProjectGroups(items);
+
+        if (!groups.length) {
+            sectionHeading("Projects", pageTitle);
+            doc.setFontSize(8.5);
+            doc.text("Not provided", M + 4, y);
+            y += 7;
+            return;
+        }
+
+        // Reserve space for the heading and first project.
+        const firstProject = groups[0];
+
+        const firstTitleLines = doc.splitTextToSize(
+            "1. " + firstProject.title,
+            CW - 10
+        );
+
+        const firstDetailsHeight = firstProject.details.reduce(
+            (sum, detail) => {
+                const lines = doc.splitTextToSize(detail, CW - 15);
+                return sum + lines.length * 4.1 + 1;
+            },
+            0
+        );
+
+        const firstProjectHeight =
+            13 +
+            firstTitleLines.length * 4.5 +
+            firstDetailsHeight +
+            12;
+
+        ensureSpace(
+            Math.min(firstProjectHeight, bottomLimit - 30),
+            pageTitle
+        );
+
+        sectionHeading("Projects", pageTitle);
+
+        groups.forEach((project, index) => {
+            const isAI = /ai resume analyzer/i.test(project.title);
+
+            const title =
+                (index + 1) + ". " + project.title +
+                (isAI ? " - In Progress" : "");
+
+            const titleLines = doc.splitTextToSize(title, CW - 10);
+
+            const preparedDetails = project.details.map(detail =>
+                doc.splitTextToSize(detail, CW - 15)
+            );
+
+            const estimatedHeight =
+                titleLines.length * 4.5 +
+                (isAI ? 5 : 0) +
+                preparedDetails.reduce(
+                    (sum, lines) => sum + lines.length * 4.1 + 1,
+                    0
+                ) + 9;
+
+            // Move a complete project card when it can fit on a fresh page.
+            if (
+                estimatedHeight <= bottomLimit - 30 &&
+                y + estimatedHeight > bottomLimit
+            ) {
+                addPage(pageTitle);
+                sectionHeading("Projects (Continued)", pageTitle);
+            }
+
+            const cardTop = y - 2;
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9);
+            doc.setTextColor(...blue);
+            doc.text(titleLines, M + 4, y + 2);
+
+            y += titleLines.length * 4.5 + 2;
+
+            if (isAI) {
+                doc.setFont("helvetica", "italic");
+                doc.setFontSize(7.5);
+                doc.setTextColor(5, 130, 90);
+                doc.text("Status: In Progress", M + 4, y);
+                y += 4.5;
+            }
+
+            preparedDetails.forEach(lines => {
+                const height = lines.length * 4.1 + 1;
+
+                ensureSpace(height, pageTitle);
+
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(8.3);
+                doc.setTextColor(...dark);
+
+                lines.forEach(line => {
+                    doc.text(line, M + 9, y + 2);
+                    y += 4.1;
+                });
+            });
+
+            y += 3;
+
+            // Draw border only when the complete card stayed on one page.
+            // Long cards may continue on a following page.
+            if (y - cardTop <= bottomLimit - cardTop) {
+                doc.setDrawColor(205, 219, 237);
+                doc.roundedRect(
+                    M,
+                    cardTop,
+                    CW,
+                    y - cardTop,
+                    1.5,
+                    1.5,
+                    "S"
+                );
+            }
+
+            y += 5;
+        });
+    }
+
+    /* PAGE 1: RESUME DETAILS */
+
+    header("Resume Overview");
+
+    addSection("Personal Information", [
+        "Name: " + safeText(findValue(resumeData, ["name", "full_name"])),
+        "Email: " + safeText(findValue(resumeData, ["email"])),
+        "Phone: " + safeText(findValue(resumeData, ["phone", "mobile", "contact"]))
+    ], "Resume Overview");
+
+    addTagsSection("Skills", resumeData.skills || [], "Resume Overview");
+
+    addSection(
+        "Technical Skills",
+        resumeData.technical_skills || resumeData.technicalSkills || [],
+        "Resume Overview"
+    );
+
+    addSection(
+        "Education",
+        resumeData.education || [],
+        "Resume Overview"
+    );
+
+    /* EXPERIENCE AND PROJECTS */
+
+    addSection(
+        "Experience",
+        resumeData.experience || [],
+        "Experience and Projects"
+    );
+
+    addProjectsSection(
+        resumeData.projects || [],
+        "Experience and Projects"
+    );
+
+    addSection(
+        "Certifications",
+        resumeData.certifications || [],
+        "Experience and Projects"
+    );
+
+    if (toArray(resumeData.languages).length) {
+        addSection(
+            "Languages",
+            resumeData.languages,
+            "Experience and Projects"
+        );
+    }
+
+    /* JOB MATCHING AND ATS */
+
+    if (jobResult) {
+        const ats = jobResult.ats_analysis || {};
+
+        addPage("Job Matching Report");
+
+        addScoreCards(
+            "Overall Match Score",
+            safeText(findValue(jobResult, ["match_score", "overall_match_score"], 0)) + "%",
+            "Skill Score",
+            safeText(findValue(jobResult, ["skill_score"], 0)) + "%"
+        );
+
+        addTagsSection(
+            "Matched Skills",
+            jobResult.matched_skills || [],
+            "Job Matching Report"
+        );
+
+        addTagsSection(
+            "Missing Skills",
+            jobResult.missing_skills || [],
+            "Job Matching Report"
+        );
+
+        addSection(
+            "Education Match",
+            jobResult.education_match || [],
+            "Job Matching Report"
+        );
+
+        addSection(
+            "Project Match",
+            jobResult.project_match || [],
+            "Job Matching Report"
+        );
+
+        addSection(
+            "Certification Match",
+            jobResult.certification_match || [],
+            "Job Matching Report"
+        );
+
+        addSection(
+            "Recommendations",
+            jobResult.recommendations || [],
+            "Job Matching Report"
+        );
+
+        /*
+          IMPORTANT PAGINATION FIX:
+          ATS Analysis Report always starts on a fresh page.
+          It will not begin at the bottom of the Job Matching page.
+        */
+
+        addPage("ATS Analysis Report");
+
+        doc.setFillColor(...navy);
+        doc.roundedRect(M, y, CW, 10, 1.5, 1.5, "F");
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(10);
+        doc.setTextColor(255, 255, 255);
+        doc.text("ATS ANALYSIS REPORT", M + 4, y + 6.5);
+
+        y += 14;
+
+        addScoreCards(
+            "ATS Score",
+            safeText(findValue(ats, ["ats_score", "score"], 0)) + "%",
+            "ATS Rating",
+            getATSRating(ats)
+        );
+
+        addSection(
+            "Score Breakdown",
+            Object.entries(ats.score_breakdown || {}).map(
+                ([key, value]) =>
+                    key.replace(/_/g, " ") + ": " + safeText(value)
+            ),
+            "ATS Analysis Report"
+        );
+
+        addCheckSection(
+            "Contact Checks",
+            ats.contact_checks,
+            "ATS Analysis Report"
+        );
+
+        addCheckSection(
+            "Section Checks",
+            ats.section_checks,
+            "ATS Analysis Report"
+        );
+
+        addTagsSection(
+            "Matched Keywords",
+            ats.matched_keywords || [],
+            "ATS Analysis Report"
+        );
+
+        addTagsSection(
+            "Missing Keywords",
+            ats.missing_keywords || [],
+            "ATS Analysis Report"
+        );
+
+        addSection(
+            "ATS Suggestions",
+            ats.suggestions || [],
+            "ATS Analysis Report"
+        );
+    }
+
+    footer();
+
+    doc.save("AI_Resume_Analysis_Report.pdf");
+}
+
+</script>
+
+</body>
+</html>
